@@ -177,6 +177,7 @@ export function createGifWriter(options: GifWriterOptions): GifWriter {
   let frames = 0;
   let previous: Uint8ClampedArray | null = null;
   let pendingDelay = 0;
+  let lastFrame: { w: number; h: number; palette: Palette } | null = null;
 
   return {
     get frameCount() {
@@ -235,11 +236,27 @@ export function createGifWriter(options: GifWriterOptions): GifWriter {
         // makes transparent deltas work. 2 (restore to background) blinks.
         dispose: 1,
       });
+      lastFrame = { w: width, h: height, palette };
       pendingDelay = 0;
       frames++;
       previous = new Uint8ClampedArray(rgba);
     },
     finish() {
+      // A clip that ends on a held shot leaves its display time in `pendingDelay`, with
+      // no following frame to carry it. Without this, the GIF ends that much earlier
+      // (noticeable when a slow-motion tail holds still). A fully transparent frame on
+      // top of the last one holds the picture for the rest of the time.
+      if (pendingDelay > 0 && lastFrame) {
+        const indices = new Uint8Array(lastFrame.w * lastFrame.h).fill(TRANSPARENT_INDEX);
+        gif.writeFrame(indices, lastFrame.w, lastFrame.h, {
+          palette: lastFrame.palette,
+          delay: pendingDelay,
+          transparent: true,
+          transparentIndex: TRANSPARENT_INDEX,
+          dispose: 1,
+        });
+        pendingDelay = 0;
+      }
       gif.finish();
       return gif.bytes();
     },
