@@ -1,0 +1,11 @@
+node_modules
+dist
+.e2e-out
+e2e/tmp
+e2e/screens
+e2e/report.json
+*.local
+.DS_Store
+npm-debug.log*
+
+tmp/
