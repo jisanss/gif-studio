@@ -1,5 +1,6 @@
 import type { QueueItem } from '../lib/types';
 import { formatBytes, formatTime, formatTimeShort } from '../lib/util';
+import { isWatermarkActive } from '../lib/watermark';
 
 interface Props {
   item: QueueItem;
@@ -52,6 +53,7 @@ export default function QueueCard({ item, onEdit, onConvert, onRemove, onDownloa
             <span className="tag">{s.targetMB === 0 ? '원본' : `${s.targetMB}MB`}</span>
             <span className="tag">{s.speed}x</span>
             {(s.autoFace || s.regions.length > 0) && <span className="tag">모자이크</span>}
+            {isWatermarkActive(s.watermark) && <span className="tag">워터마크</span>}
           </div>
           <div className="status-row">
             <span className={`status ${item.status}`}>

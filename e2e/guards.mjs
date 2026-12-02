@@ -75,7 +75,7 @@ const check = (ok, name, extra) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(BASE, { waitUntil: 'networkidle' });
   const badge = await page.locator('.build-pill').innerText();
-  check(/v1\.0\.2/.test(badge), '푸터에 빌드 배지가 보임', badge);
+  check(/v1\.0\.3/.test(badge), '푸터에 빌드 배지가 보임', badge);
   await page.locator('.app-foot .text-btn').click();
   await page.locator('.diag-run').click();
   await page.locator('.diag-verdict').waitFor({ timeout: 120000 });

@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { drawRegionOutline, pixelateRect } from '../lib/mosaic';
-import type { Region } from '../lib/types';
+import type { Region, Watermark } from '../lib/types';
 import { clamp, uid } from '../lib/util';
+import { drawWatermark } from '../lib/watermark';
 
 interface Props {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   regions: Region[];
   selectedId: string | null;
   block: number;
+  watermark: Watermark;
   editMode: boolean;
   playing: boolean;
   currentTime: number;
@@ -30,6 +32,7 @@ export default function MosaicStage({
   regions,
   selectedId,
   block,
+  watermark,
   editMode,
   playing,
   currentTime,
@@ -46,6 +49,9 @@ export default function MosaicStage({
   regionsRef.current = regions;
   blockRef.current = block;
   selectedRef.current = selectedId;
+
+  const watermarkRef = useRef(watermark);
+  watermarkRef.current = watermark;
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -68,6 +74,8 @@ export default function MosaicStage({
     for (const r of regionsRef.current) {
       pixelateRect(ctx, r, blockPx);
     }
+    // Stamp on top of the mosaic, exactly where the encoder will put it.
+    drawWatermark(ctx, w, h, watermarkRef.current);
     for (const r of regionsRef.current) {
       drawRegionOutline(ctx, r, r.id === selectedRef.current);
     }
@@ -85,7 +93,7 @@ export default function MosaicStage({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, draw, regions, block, selectedId, currentTime]);
+  }, [playing, draw, regions, block, selectedId, currentTime, watermark]);
 
   useEffect(() => {
     const video = videoRef.current;

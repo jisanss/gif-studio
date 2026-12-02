@@ -1,14 +1,14 @@
 {
   "name": "gif-studio",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/postbuild.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "check": "node e2e/run.mjs && node e2e/iphone-check.mjs --chromium && node e2e/guards.mjs"
+    "check": "node e2e/run.mjs && node e2e/iphone-check.mjs --chromium && node e2e/guards.mjs && node e2e/features-v103.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^0.10.22",

@@ -2,6 +2,7 @@ import { createGifWriter, inspectGif } from './gif';
 import { applyMosaics, detectFaces, loadFaceDetector } from './mosaic';
 import type { AttemptInfo, ClipSettings, GifResult, Progress, Rect } from './types';
 import { clamp, sleep } from './util';
+import { drawWatermark, isWatermarkActive } from './watermark';
 import {
   captureByPlayback,
   createVideoElement,
@@ -14,7 +15,7 @@ import {
 
 const MB = 1024 * 1024;
 const CACHE_BUDGET = 100 * MB;
-const MAX_FRAMES = 900;
+export const MAX_FRAMES = 900;
 const SAMPLE_COUNT = 8;
 /** Shorter than this and a "clip" is a mistake, not a GIF. */
 const MIN_CLIP_SECONDS = 0.2;
@@ -107,7 +108,17 @@ export async function convertToGif(input: ConvertInput): Promise<GifResult> {
     const speed = settings.speed;
     const outDuration = Math.max(0.1, (end - start) / speed);
 
-    const baseFps = clamp(settings.fps || 15, 5, 30);
+    // Slow motion multiplies the number of output frames (0.25x = 4x the frames of 1x for
+    // the same clip). Lower the frame rate before extraction rather than truncating the
+    // clip, so the output still plays for the full slowed-down length.
+    const MIN_BASE_FPS = 5;
+    let baseFps = clamp(Math.round(settings.fps || 15), MIN_BASE_FPS, 30);
+    while (baseFps > MIN_BASE_FPS && Math.round(outDuration * baseFps) > MAX_FRAMES) baseFps--;
+    if (Math.round(outDuration * baseFps) > MAX_FRAMES) {
+      throw new Error(
+        '슬로우모션 결과가 너무 길어요 (최대 약 3분). 구간을 줄이거나 배속을 조금 높여 다시 시도해 주세요.'
+      );
+    }
     const baseCount = clamp(Math.round(outDuration * baseFps), 2, MAX_FRAMES);
     const frameTime = (index: number, fps: number): number => start + (index / fps) * speed;
 
@@ -351,13 +362,25 @@ export async function convertToGif(input: ConvertInput): Promise<GifResult> {
       mosaicAtBase(Math.round((index * baseFps) / fps), w);
     };
 
-    /** The last gate: a blank frame never reaches the encoder. */
+    // ---- watermark / blog signature (burned into every frame) ----
+    const watermark = isWatermarkActive(settings.watermark) ? settings.watermark : null;
+
+    /**
+     * The last gate: a blank frame never reaches the encoder. The blank test runs on the
+     * video pixels before the stamp is drawn, otherwise a white signature on an empty
+     * frame would pass for real footage.
+     */
     const encodeFrame = (writer: ReturnType<typeof createGifWriter>, w: number, h: number): void => {
       const img = frameCtx.getImageData(0, 0, w, h);
       if (isBlank(imageDataStats(img))) {
         throw new Error('빈 프레임이 잡혀 변환을 멈췄어요. 구간을 조금 옮겨 다시 시도해 주세요.');
       }
-      writer.addFrame(img.data, w, h);
+      if (watermark) {
+        drawWatermark(frameCtx, w, h, watermark);
+        writer.addFrame(frameCtx.getImageData(0, 0, w, h).data, w, h);
+      } else {
+        writer.addFrame(img.data, w, h);
+      }
     };
 
     /**

@@ -76,7 +76,7 @@ export default function DiagPanel({ onClose }: Props) {
         )}
 
         <p className="diag-foot">
-          빌드 번호가 <b>v1.0.2</b>가 아니면 예전 배포를 열고 있는 거예요. 사파리 주소창의 주소를 새 배포
+          빌드 번호가 <b>v1.0.3</b>가 아니면 예전 배포를 열고 있는 거예요. 사파리 주소창의 주소를 새 배포
           주소로 바꾸고, 홈 화면 아이콘도 새로 추가해 주세요.
         </p>
       </div>

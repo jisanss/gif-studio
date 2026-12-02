@@ -230,7 +230,7 @@ try {
   await page.screenshot({ path: path.join(SHOTS, '05-editor-mosaic.png'), fullPage: false });
 
   // pixel strength
-  await page.locator('.slider-row input[type=range]').fill('22');
+  await page.locator('input[aria-label="픽셀 강도"]').fill('22');
   await page.locator('.sheet-foot .btn.primary', { hasText: 'GIF 만들기' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.card .status.done').length === 3, null, {
     timeout: 240000,

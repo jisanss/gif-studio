@@ -1,5 +1,33 @@
-export type Speed = 1 | 1.25 | 1.5 | 2;
+export type Speed = 0.25 | 0.5 | 0.75 | 1 | 1.25 | 1.5 | 2;
 export type TargetMB = 0 | 10 | 15 | 20;
+
+export type WatermarkSize = 'small' | 'medium' | 'large';
+export type WatermarkColor = 'white' | 'black' | 'beige';
+export type WatermarkPosition =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'middle-left'
+  | 'center'
+  | 'middle-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right';
+
+/** Blog signature / watermark burned onto every frame of the GIF. */
+export interface Watermark {
+  text: string;
+  size: WatermarkSize;
+  /** 20–100 (%). Text and background both fade with it. */
+  opacity: number;
+  color: WatermarkColor;
+  /** Soft translucent plate behind the text. */
+  background: boolean;
+  shadow: boolean;
+  position: WatermarkPosition;
+  /** Distance from the edge, in % of the shorter side (0–10). */
+  margin: number;
+}
 
 export interface Rect {
   x: number;
@@ -23,6 +51,7 @@ export interface ClipSettings {
   dither: boolean;
   maxRes: number;
   fps: number;
+  watermark: Watermark;
 }
 
 export interface AttemptInfo {
@@ -94,4 +123,14 @@ export const DEFAULT_SETTINGS: Omit<ClipSettings, 'start' | 'end'> = {
   dither: true,
   maxRes: 720,
   fps: 15,
+  watermark: {
+    text: '',
+    size: 'medium',
+    opacity: 85,
+    color: 'white',
+    background: true,
+    shadow: true,
+    position: 'bottom-right',
+    margin: 3.5,
+  },
 };

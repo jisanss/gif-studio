@@ -1148,6 +1148,143 @@ input[type='range']::-webkit-slider-thumb {
   font-weight: 650;
 }
 
+/* ---------- watermark / signature ---------- */
+.wm-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.045);
+  color: #eef2fa;
+  font-size: 13.5px;
+  font-family: inherit;
+  outline: none;
+}
+
+.wm-input::placeholder {
+  color: var(--muted-2);
+}
+
+.wm-input:focus {
+  border-color: rgba(139, 92, 255, 0.55);
+  background: rgba(139, 92, 255, 0.07);
+}
+
+.wm-grid {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.wm-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.wm-col:last-child {
+  flex: none;
+}
+
+.wm-label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.wm-colors {
+  display: flex;
+  gap: 5px;
+}
+
+.wm-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.wm-color.on {
+  border-color: rgba(139, 92, 255, 0.55);
+  background: rgba(139, 92, 255, 0.16);
+  color: #e3daff;
+}
+
+.wm-color .swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  flex: none;
+}
+
+.wm-color .swatch.white {
+  background: #ffffff;
+}
+
+.wm-color .swatch.black {
+  background: #141416;
+}
+
+.wm-color .swatch.beige {
+  background: #f3e8d6;
+}
+
+.pos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 34px);
+  grid-template-rows: repeat(3, 26px);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.035);
+  width: max-content;
+}
+
+.pos-cell {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.pos-cell span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.pos-cell.on {
+  border-color: rgba(139, 92, 255, 0.65);
+  background: rgba(139, 92, 255, 0.24);
+}
+
+.pos-cell.on span {
+  background: #fff;
+  box-shadow: 0 0 8px rgba(139, 92, 255, 0.8);
+}
+
+.wm-slider-label {
+  width: 46px;
+  flex: none;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
 /* toast */
 .toast {
   position: fixed;
