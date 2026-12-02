@@ -3,7 +3,7 @@
  * Bump VERSION on every release: activate() deletes every other cache, so a new build
  * never keeps serving yesterday's assets.
  */
-const VERSION = 'v2-1.0.2';
+const VERSION = 'v2-1.0.3';
 const CACHE = `gif-studio-${VERSION}`;
 
 const scopeUrl = (path) => new URL(path, self.registration.scope).href;
